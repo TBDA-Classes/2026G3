@@ -523,7 +523,8 @@ with tab_q:
             st.dataframe(issues, use_container_width=True, hide_index=True)
 
 # ------------------------------------------------------------------ 6 best model scorecard (T38 + T40, Marie Heyse)
-SHORT_MODEL = {"chronos_bolt_base": "Chronos", "gbm": "GBM", "hybrid_chronos_gbm_learned_weights": "Hybrid (Chronos+GBM)",
+SHORT_MODEL = {"chronos_bolt_base": "Chronos", "gbm": "GBM", "gbm_leakfree": "GBM (leak-free)",
+               "hybrid_leakfree": "Hybrid (Chronos+GBM)", "hybrid_chronos_gbm_learned_weights": "Hybrid (Chronos+GBM)",
                "random_forest_no2020": "Random forest (no 2020)", "random_forest": "Random forest",
                "catboost": "CatBoost", "catboost_no2020": "CatBoost (no 2020)", "lightgbm": "LightGBM"}
 SPLIT_NAME = {"validation": "Validation 2022-H2", "test_2023": "Test Jan–Feb 2023", "test_2025": "Test Aug–Oct 2025"}
