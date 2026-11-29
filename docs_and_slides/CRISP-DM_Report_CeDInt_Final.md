@@ -1,6 +1,6 @@
 # CRISP-DM Report – CeDInt-SEF Smart Energy Forecasting
 
-Group 3 · *Tools for Big Data Analysis* · Universidad Politécnica de Madrid (UPM) · Status: 28 November 2026 (end of Sprint 4)
+Group 3 · *Tools for Big Data Analysis* · Universidad Politécnica de Madrid (UPM) · Status: 29 November 2026 (end of Sprint 4)
 
 ---
 
@@ -18,9 +18,11 @@ Group 3 · *Tools for Big Data Analysis* · Universidad Politécnica de Madrid (
 
 ## Summary
 
-Group 3 acts as a consulting team for CeDInt, a smart building on the UPM Montegancedo campus. The goal is a **day-ahead (next 24 hours) hourly forecast of electrical energy** for every zone and load type of floor 1, explained by its drivers and documented so that every step can be audited and reproduced. The work follows the Cross-Industry Standard Process for Data Mining (CRISP-DM), organised in two-week Scrum sprints. This report covers Sprints 1–4, the response to the mid-term feedback and the leak-free audit of the forecasts; it is frozen in DataPack v1.0 (Moodle, by 14 December 2026).
+Group 3 acts as a consulting team for CeDInt, a smart building on the UPM Montegancedo campus. The goal is a **day-ahead (next 24 hours) hourly forecast of electrical energy** for every zone and load type of floor 1, explained by its drivers and documented so that every step can be audited and reproduced. The work follows the Cross-Industry Standard Process for Data Mining (CRISP-DM), organised in two-week Scrum sprints. This report covers Sprints 1–4, the response to the mid-term feedback, the leak-free audit of the forecasts and the choice of the delivered model; it is frozen in DataPack v1.0 (Moodle, by 14 December 2026).
 
-**Table 1 – Phase status on 28 November 2026**
+**Delivered model.** The model choice per series gives a portfolio of winners (Chronos-Bolt 10, leak-free hybrid 2, Random Forest without 2020 1, CatBoost 1). From these results the team delivers **one model, Chronos-Bolt, for all 14 series and the floor total**; the portfolio is kept as the reference result (section 5.2).
+
+**Table 1 – Phase status on 29 November 2026**
 
 | Phase | Status |
 |---|---|
@@ -28,23 +30,23 @@ Group 3 acts as a consulting team for CeDInt, a smart building on the UPM Monteg
 | 2. Data Understanding | Complete (all zones, indoor drivers, outdoor weather, secondary loads) |
 | 3. Data Preparation | Complete: clean dataset v0.4 and model-ready training data; frozen v1.0 in the DataPack release |
 | 4. Modelling | Complete: day-ahead forecasts from six model families, a hybrid Chronos + GBM with learned weights, a reconciled floor-total forecast and multi-day forecasts. Leakage found in the GBM (section 4.6) was corrected for the GBM and the hybrid (section 4.8) |
-| 5. Evaluation | Complete: final model choice re-run after the leak correction, skill scores, targets per load type, results from hour to day and from series to floor, error analysis, anomalies, flag sensitivity, bias check and SHAP. Random Forest and CatBoost were not retrained (section 5.9) |
-| 6. Deployment | Complete: dashboard, final deck and one-page summary; DataPack v1.0 is uploaded to Moodle by 14 December 2026 |
+| 5. Evaluation | Complete: final model choice re-run after the leak correction, the delivered model (Chronos-Bolt for all 14 series) evaluated on its own, skill scores, targets per load type, results from hour to day and from series to floor, error analysis, anomalies, flag sensitivity, bias check and SHAP. Random Forest and CatBoost were not retrained; this concerns only the reference portfolio (section 5.9) |
+| 6. Deployment | Complete: Chronos-Bolt forecasts for all 14 series, dashboard, final deck and one-page summary; DataPack v1.0 is uploaded to Moodle by 14 December 2026 |
 
 **Key findings**
 
 1. **Most counter drops are not resets.** They are *partial sums*: some devices are missing from the total for a moment. Only 1,330 hours are real meter resets.
 2. **The data has two periods.** Hourly data from 2020 to 2023 and minute data in 2025 are separated by 902 days without data. Timestamps are in Coordinated Universal Time (UTC).
 3. **Zone is the strongest effect on consumption.** NW uses the most energy per device; NW HVAC follows cooling demand and SE HVAC follows heating demand.
-4. **Clear skill over the naive benchmark.** After the leak-free audit, the model per series chosen on 16 October – 31 December 2022 (Chronos for 10 series, the leak-free hybrid for 2, Random Forest without 2020 for 1 and CatBoost for 1) has positive skill in all 39 series-period combinations, with a median skill of 0.27 on validation, 0.30 on test 2023 and 0.20 on test 2025 (0.27 means a 27 % lower RMSE than the naive forecast). Before the audit the figures were 37 of 39 and 0.31, 0.30 and 0.19.
-5. **The targets per load type are met for part of the series:** 7 of 14 series on validation, 8 of 14 on test 2023 and 6 of 11 on test 2025 (lighting is judged per day and is not counted). The floor-1 total improves from 45.2 % (seasonal naive) to 37.4 % with MinT reconciliation on test 2023.
+4. **One model with clear skill over the naive benchmark.** After the leak-free audit, the best model per series chosen on 16 October – 31 December 2022 is Chronos-Bolt for 10 series, the leak-free hybrid for 2, Random Forest without 2020 for 1 and CatBoost for 1; on the other 4 series Chronos-Bolt is less than 2 points behind the winner. The team therefore delivers **Chronos-Bolt for all 14 series**. On its own it has positive skill in all 39 series-period combinations, with a median skill of 0.27 on validation, 0.30 on test 2023 and 0.25 on test 2025 (0.27 means a 27 % lower RMSE than the naive forecast). The per-series portfolio, kept as reference, also reaches 39 of 39 (median 0.27, 0.30 and 0.20); before the audit it reached 37 of 39 (0.31, 0.30 and 0.19).
+5. **The targets per load type are met for part of the series:** with Chronos-Bolt 6 of 14 series on validation, 8 of 14 on test 2023 and 6 of 11 on test 2025 (portfolio 7, 8 and 6; lighting is judged per day and is not counted). The floor-1 total built by summing the Chronos-Bolt forecasts matches the best reconciled LightGBM method on the same hours (test 2023: 41.9 % against 41.5 % for MinT and 49.6 % for the seasonal naive).
 6. **Several large errors come from the meters, not the models.** Removing flagged hours lowers NE HVAC on test 2023 from 691.6 % to 13.2 % and on validation from 239.5 % to 15.8 %.
 7. **Some errors are systematic.** Eight series-period cases have a bias above ±10 %; a simple 7-day level update fixes six of them, which points to level shifts in building use and to the value of updating the models regularly.
-8. **Our self-audit found and corrected leakage in the GBM.** Its 24-hour rolling mean included the hour being forecast, and GBM, Random Forest and CatBoost use indoor readings of the same hour, which are not known a day ahead (NW HVAC test 2023: 29.6 % → 49.6 % when fixed). The corrected GBM is chosen for no series, the corrected hybrid still wins 2; Random Forest and CatBoost were not retrained.
+8. **Our self-audit found and corrected leakage in the GBM.** Its 24-hour rolling mean included the hour being forecast, and GBM, Random Forest and CatBoost use indoor readings of the same hour, which are not known a day ahead (NW HVAC test 2023: 29.6 % → 49.6 % when fixed). The corrected GBM is chosen for no series, the corrected hybrid still wins 2; Random Forest and CatBoost were not retrained. The delivered Chronos-Bolt uses only the past of each series, so it is not exposed to this leakage.
 9. **A 2–3 day outlook is possible.** A GBM per horizon still beats the seasonal naive at 7 days in 17 of 18 cases, with measured weather used as a perfect forecast (an upper bound).
 10. **The mid-term feedback was addressed.** Models are compared by family rather than as one winner, Chronos and GBM are combined in a hybrid, the question why a later test can score better is answered, and every weakness comes with an improvement (section 1.7).
 
-**Known limitations.** The test periods are short (January–February 2023 and August–October 2025) and SW has no 2025 data. The teacher must confirm the time zone and the column meanings. The leak correction is partial (Random Forest and CatBoost were not retrained), and the savings in euros are not quantified; both are on the roadmap (section 6.4).
+**Known limitations.** The test periods are short (January–February 2023 and August–October 2025) and SW has no 2025 data. The teacher must confirm the time zone and the column meanings. The delivered Chronos-Bolt sees no weather, calendar or occupancy, so it reacts a day late to restarts and holidays; Chronos-2 with these inputs is the next step. The leak correction of the reference portfolio is partial (Random Forest and CatBoost were not retrained), and the savings in euros are not quantified (section 6.4).
 
 ---
 
@@ -170,8 +172,8 @@ At the mid-term review (16 November 2026) the professor, acting as the customer,
 
 | Feedback | Response | Section |
 |---|---|---|
-| Chronos uses only the history of consumption, while Random Forest and gradient boosting also use weather, occupancy and calendar: ranking them is comparing apples and pears | Models are grouped by family (what each can see and cannot do), and the report shows where each family is chosen instead of one overall winner | 4.2, 5.2 |
-| If Chronos is good at the pattern and the other models at the drivers, why not combine them, for example in a hybrid or a multivariate LSTM or CNN? | A hybrid Chronos + GBM with weights learned per series was built; after the GBM leak correction it still beats both parents in 2 of the 10 series it covers and is chosen for NE Plugs & Sockets and NW Lighting. An LSTM or CNN was not built: with two periods separated by a 902-day gap and about two years of training data per series it would overfit easily; GBM and Random Forest already combine lagged history and drivers; Chronos-2, which reads weather and calendar natively, is the next experiment | 4.5, 4.8, 6.4 |
+| Chronos uses only the history of consumption, while Random Forest and gradient boosting also use weather, occupancy and calendar: ranking them is comparing apples and pears | Models are grouped by family (what each can see and cannot do), every family is scored under the same protocol on the same hours, and the report shows where each family wins; the delivered model, Chronos-Bolt, is then chosen from these results | 4.2, 5.2 |
+| If Chronos is good at the pattern and the other models at the drivers, why not combine them, for example in a hybrid or a multivariate LSTM or CNN? | A hybrid Chronos + GBM with weights learned per series was built; after the GBM leak correction it still beats both parents in 2 of the 10 series it covers and wins NE Plugs & Sockets and NW Lighting in the reference portfolio, by about 1–2 points over Chronos-Bolt. An LSTM or CNN was not built: with two periods separated by a 902-day gap and about two years of training data per series it would overfit easily; GBM and Random Forest already combine lagged history and drivers; Chronos-2, which reads weather and calendar natively, is the next experiment | 4.5, 4.8, 6.4 |
 | Why can a forecast further in the future score better than one closer in time? | Two cases are explained: test 2025 (three years after training) scores better than test 2023 because the period is easier, so the skill against the naive forecast actually falls; and SE HVAC is better at 2–3 days than at 1 day because the 1-day model copies yesterday's spikes | 5.7, 4.7 |
 | Tip 1 – create value and close the loop | Every result is linked to a decision (forecast → decision → result → better forecast), and every weakness comes with an improvement | 5.10, 6.2 |
 | Tip 2 – prepare for the customer's questions | The questions above, plus how often to update the model, what happens when a meter fails and how much can be saved, have prepared answers | 5.6, 5.7, 6.2 |
@@ -482,7 +484,7 @@ Besides the two Sprint 1 baselines, the team built forecasts with six model fami
 | LightGBM (T29) | Light Gradient Boosting Machine, one model per series; 6 configurations tried, early stopping on validation | Calendar flags, target lags of 24–336 h, mean of the previous day, same-hour mean of the last 7 days, indoor values lagged 24 h | 12, 19 |
 | Random Forest | Two variants (with and without 2020), tuned on validation | Calendar, `lag_24h`, `lag_168h`, indoor sensors, outdoor temperature and solar radiation | 15 |
 | CatBoost | Gradient boosting with categorical calendar features; two variants, tuned on validation | As Random Forest | 16 |
-| Chronos (chronos-bolt-base) | Pretrained time-series foundation model; nothing is fitted on CeDInt data; forecasts each day at local midnight from the previous weeks; context length chosen on validation; also gives 10–90 % quantiles | Past energy only | 15 |
+| Chronos-Bolt (`amazon/chronos-bolt-base`) – **the delivered model** | Time-series foundation model: a T5 encoder-decoder transformer with 205 M parameters, pre-trained on nearly 100 billion observations of public time series. Used zero-shot: nothing is fitted on CeDInt data. For every past day it simulates a forecast issued at 00:00 Madrid time for the next 24 hours: the history is scaled and cut into short blocks (patches), the encoder reads them and the decoder writes all 24 hours at once. Context of 168, 336, 672 or 1,344 hours, chosen on validation; the history never crosses the 902-day gap; negative values set to 0. Output: 10–90 % quantiles, the median is the forecast (`models/Chronos_general_zone_load.py`) | Past energy only | 15 |
 | GBM | Gradient Boosting Regressor (100 trees, depth 4), trained with 2020 | Calendar, indoor temperature and degree-hours, occupancy, light, `lag_24`, `lag_168`, 24-hour rolling mean | 17 |
 | Chronos + GBM blend 50/50 | Simple average of the two forecasts; the first version joined GBM local time with Chronos UTC; not in the final evaluation (no predictions file in the agreed format) | GBM and Chronos forecasts | 17 |
 | Hybrid Chronos + GBM (T39) | Linear stacker per series: ŷ = w₁ · Chronos + w₂ · GBM + b; weights fitted on 1 July – 15 October 2022, checked on 16 October – 31 December 2022, then refitted on the whole validation period and used once on the tests; GBM timestamps corrected to UTC first | GBM and Chronos forecasts | – |
@@ -501,7 +503,7 @@ The Random Forest and CatBoost scripts note that indoor sensor values of the sam
 | Chronos-Bolt (foundation model) | Past consumption only | Use weather, occupancy or calendar | All four constant loads, NW and SE HVAC, SE and SW Lighting, SE and SW Plugs & Sockets |
 | Hybrid Chronos + GBM (leak-free) | Both signals, weights learned per series | Inherits the input risks of the GBM; unconstrained weights can be unstable | NE Plugs & Sockets, NW Lighting |
 
-No single family wins everywhere: each is chosen where its information matters. The multivariate models are not "drivers only": GBM and Random Forest also use past consumption through lags and rolling means.
+No single family wins everywhere: each is chosen where its information matters. The multivariate models are not "drivers only": GBM and Random Forest also use past consumption through lags and rolling means. The families serve to interpret the results; the delivered model, Chronos-Bolt, is chosen from them in section 5.2.
 
 ### 4.3 Day-ahead LightGBM vs seasonal naive (T29)
 
@@ -558,25 +560,27 @@ One GBM per horizon (1, 2, 3, 5 and 7 days, direct strategy, the settings of the
 - **Perfect weather helps less than expected:** at 1 day it changes CV(RMSE) by less than 3 points in most series; with only two training years the model partly uses weather as a stand-in for the season.
 - **Decision:** multi-day forecasts stay in scope as an indicative outlook up to 7 days, shown with their horizon-specific error, not as an ASHRAE-validated product. Measured weather was used as a perfect forecast, so these results are an upper bound; a real weather-forecast feed is the next step.
 
-### 4.8 Leak-free audit: corrected GBM and hybrid (notebooks 01–04)
+### 4.8 Leak-free audit: corrected GBM and hybrid (notebooks 00–04)
 
 To act on the leakage audit, the team reproduced the problem, corrected the GBM and the hybrid and re-ran the model choice in five notebooks; the original project files were kept unchanged and all new outputs were written to separate files.
 
 - **00 – Preliminary audit** (`00_Preliminary_Audit.ipynb`): re-runs `T37_check_gbm_leakage.py` on the repository data and reproduces the problem: NW HVAC test 2023 is 29.6 % with the notebook features, 49.6 % with the rolling mean shifted by 24 hours and 49.5 % fully day-ahead (test 2025: 85.0 %, 97.6 % and 98.4 %).
 - **01 – GBM timezone audit** (`01_GBM_Timezone_Audit.ipynb`): confirms that `All_Zones_GBM_predictions.csv` holds Madrid local time labelled as UTC (5.28 % of values match as UTC, 99.96 % as local time). The 48,221 timestamps are converted to UTC; the 20 ambiguous hours of the clock change on 30 October 2022 are matched by value, giving a 100 % match (`All_Zones_GBM_predictions_utc.csv`).
-- **02 – GBM leakage correction** (`02_GBM_Leakage_Correction.ipynb`): the GBM is retrained for its 10 series with the same settings, with the rolling mean ending 24 hours before the forecast hour, indoor variables lagged 24 hours and lags computed by time rather than by row (`GBM_Corrected_Predictions_10series.csv`, 46,007 predictions). NW HVAC test 2023 reaches 48.52 %, close to the 49.5 % of T37. On the selection window the corrected GBM is worse than the original in 8 of 10 series (for example NE Plugs & Sockets 23.59 % → 77.19 %) and better in 2 (SW Plugs & Sockets 24.35 % → 8.03 %). Row-based lags differ from true 24-hour lags in only 24 of 26,806 eligible hours (0.09 %).
-- **03 – Hybrid re-evaluation** (`03_Hybrid_Reevaluation.ipynb`): the hybrid is rebuilt on the corrected GBM with the original protocol (weights fitted on 1 July – 15 October, compared on 16 October – 31 December, refitted on the whole validation period for the tests). Among Chronos, the corrected GBM and the corrected hybrid, the hybrid is best in 2 of 10 series (NE Plugs & Sockets 41.91 % against 42.89 % for Chronos; NW Lighting 64.39 % against 66.14 %) and Chronos in 8. The unconstrained weights are unstable: for NE HVAC the Chronos weight moves from 0.74 to 1.36 and the GBM weight from 0.25 to −0.56 between the two fits.
+- **02 – GBM leakage correction** (`02_GBM_Leakage_Correction.ipynb`): the GBM is retrained for its 10 series with the same settings, with the rolling mean ending 24 hours before the forecast hour, indoor variables lagged 24 hours and lags computed by time rather than by row (`GBM_Corrected_Predictions_10series.csv`, 46,007 predictions). NW HVAC test 2023 reaches 48.6 %, close to the 49.5 % of T37. On the selection window the corrected GBM is behind Chronos in all 10 series (for example NE Plugs & Sockets 75.9 % against 42.9 %, on the common hours). Row-based lags differ from true 24-hour lags in only 24 of 26,806 eligible hours (0.09 %).
+- **03 – Hybrid re-evaluation** (`03_Hybrid_Reevaluation.ipynb`): the hybrid is rebuilt on the corrected GBM with the original protocol (weights fitted on 1 July – 15 October, compared on 16 October – 31 December, refitted on the whole validation period for the tests). Among Chronos, the corrected GBM and the corrected hybrid, the hybrid is best in 2 of 10 series (NE Plugs & Sockets 41.91 % against 42.89 % for Chronos; NW Lighting 64.39 % against 66.14 %) and Chronos in 8. The unconstrained weights are unstable (`Hybrid_Corrected_Weights_10series.csv`): for NE HVAC the Chronos weight moves from 0.74 to 1.36 and the GBM weight from 0.25 to −0.56 between the two fits, and the SE Plugs & Sockets intercept from +13.6 to −76.6.
 - **04 – Final model selection audit** (`04_Final_Model_Selection_Audit.ipynb`): the official T38, figure and T40 scripts are re-run with the corrected GBM and hybrid in place of the originals; the results are in sections 5.2, 5.6 and 5.7.
+
+The corrected GBM and hybrid files were rebuilt with the same code (`rebuild_gbm_hybrid.py`); the figures above come from these rebuilt files, and the model choice of section 5.2 is the same with them.
 
 **Limits stated in the notebooks.** This is a partial leakage correction: Random Forest and CatBoost were not retrained with strict day-ahead features; the corrected GBM is a fixed 24-hour-horizon experiment whose full availability at forecast issue time is not yet demonstrated; differences between the runs cannot be attributed only to the leak correction, because features, training samples and prediction coverage also changed.
 
-> **Phase 4 summary.** Forecasts from six model families are built in one format, on the same hours and with one evaluation toolkit; a hybrid Chronos + GBM learns its weights per series, the floor total has its own hierarchical forecast and HVAC and the floor total are also forecast up to 7 days ahead. A self-audit found leakage in the GBM; the GBM and the hybrid were corrected and the model choice re-run, while retraining Random Forest and CatBoost with strict day-ahead features remains the first roadmap step.
+> **Phase 4 summary.** Forecasts from six model families are built in one format, on the same hours and with one evaluation toolkit; a hybrid Chronos + GBM learns its weights per series, the floor total has its own hierarchical forecast and HVAC and the floor total are also forecast up to 7 days ahead. A self-audit found leakage in the GBM; the GBM and the hybrid were corrected and the model choice re-run, while Random Forest and CatBoost were not retrained. Chronos-Bolt, which reads only past consumption, is the model delivered for all 14 series (section 5.2).
 
 ---
 
 ## 5. Evaluation
 
-Evaluation decides which model is good enough for the building manager and where the forecast can be trusted. The team first evaluated 10 models on 763,171 forecast hours (logbook entry 20; `TeamB_Sprint3_results.md`, `TeamB_evaluation_all_models.xlsx`, `TeamB_evaluation_best_model.xlsx`). The final evaluation (T38, `TeamB_T38_final_evaluation.py` and `TeamB_T38_final_evaluation.xlsx`) follows the professor's guidance of 15 November 2026, adds the hybrid and replaces that first selection.
+Evaluation decides which model is good enough for the building manager and where the forecast can be trusted. The team first evaluated 10 models on 763,171 forecast hours (logbook entry 20; `TeamB_Sprint3_results.md`, `TeamB_evaluation_all_models.xlsx`, `TeamB_evaluation_best_model.xlsx`). The final evaluation (T38, `TeamB_T38_final_evaluation.py` and `TeamB_T38_final_evaluation.xlsx`) follows the professor's guidance of 15 November 2026, adds the hybrid and replaces that first selection; from its results the team chose the delivered model, Chronos-Bolt (section 5.2).
 
 ### 5.1 Checks before the evaluation
 
@@ -586,7 +590,7 @@ Evaluation decides which model is good enough for the building manager and where
 - The 50/50 blend and SARIMAX are not in the final evaluation, because they have no predictions file in the agreed format.
 - The leak-free audit checked the GBM timestamps independently (100 % match after conversion to UTC) and confirmed that the actual values of the corrected GBM and of Chronos are identical on every shared hour.
 
-### 5.2 Model choice per series (T38 and the leak-free audit)
+### 5.2 Model choice per series and the delivered model (T38 and the leak-free audit)
 
 **Protocol.** Per series, the candidate with the lowest CV(RMSE) on **16 October – 31 December 2022** is chosen, on the hours that every candidate forecast. This window is out-of-sample for every model, including the hybrid, which learned its weights on 1 July – 15 October 2022. The choice is then frozen and scored once on both test periods. Naive forecasts are benchmarks, never candidates.
 
@@ -659,19 +663,69 @@ The lower median skill on validation fits the removal of inflated GBM and hybrid
 **Findings**
 
 - **Targets per load type** are met by **7 of 14 series on validation, 8 of 14 on test 2023 and 6 of 11 on test 2025** (lighting not counted): constant loads 4 of 4, 4 of 4 and 2 of 3; Plugs & Sockets 2 of 4, 2 of 4 and 2 of 3; HVAC 1 of 3, 2 of 3 and 2 of 3. The only change from T38 is Plugs & Sockets in 2025 (1 → 2 of 3).
-- **No single model wins everywhere.** Chronos, which reads only the history, is chosen for 10 series (all four constant loads, NW and SE HVAC, SE and SW Lighting, SE and SW Plugs & Sockets); the leak-free hybrid for 2 (NE Plugs & Sockets, NW Lighting); Random Forest without 2020 for NE HVAC and CatBoost for NW Plugs & Sockets. The dashboard and the report use the chosen model per series.
+- **No single model wins everywhere.** Chronos, which reads only the history, is chosen for 10 series (all four constant loads, NW and SE HVAC, SE and SW Lighting, SE and SW Plugs & Sockets); the leak-free hybrid for 2 (NE Plugs & Sockets, NW Lighting); Random Forest without 2020 for NE HVAC and CatBoost for NW Plugs & Sockets. The dashboard scorecard shows this portfolio; the delivered model is described below.
 - **Constant loads:** on validation the naive forecast already meets their 15 % target (0.9–12.5 %), so models add little value there; the forecasting effort belongs to HVAC, Lighting and Plugs & Sockets.
 - **ASHRAE 14 as a reference:** its hourly limits (CV(RMSE) ≤ 30 %, NMBE within ±10 %) are met by 6 of 14 series on validation, 6 of 14 on test 2023 and 5 of 11 on test 2025.
-- **Remaining limit:** Random Forest and CatBoost were not retrained with strict day-ahead features; among the chosen models only NW Plugs & Sockets (CatBoost) is still exposed to same-hour indoor inputs, while NE HVAC (Random Forest) is not, because NE has no indoor sensors (section 5.9).
+- **Remaining limit of the portfolio:** Random Forest and CatBoost were not retrained with strict day-ahead features; among the chosen models only NW Plugs & Sockets (CatBoost) is still exposed to same-hour indoor inputs, while NE HVAC (Random Forest) is not, because NE has no indoor sensors (section 5.9). The delivered Chronos-Bolt is not exposed.
+
+**The delivered model: Chronos-Bolt for all 14 series.** From the selection above, the team delivers one model instead of the portfolio:
+
+- **Best on 10 of 14 series** and less than 2 points behind the winner on the other 4 (table below).
+- **On its own it beats the naive forecast in all 39 series-period combinations.**
+- **It uses only the past of each series:** no risk of leakage from same-hour sensors and no weather feed needed in operation.
+- **Zero-shot and one pipeline:** no training on CeDInt data and the same run for every series.
+
+The portfolio stays the reference result; its per-series gains over Chronos-Bolt are about 1 point.
+
+**Table 29 – Series where Chronos-Bolt is not the winner (selection window, CV(RMSE) %)**
+
+| Series | Winner | Winner CV | Chronos-Bolt CV | Gap (points) |
+|---|---|---|---|---|
+| NE HVAC | Random Forest (without 2020) | 326.59 | 326.62 | 0.03 |
+| NE Plugs & Sockets | Hybrid (leak-free) | 41.91 | 42.89 | 0.98 |
+| NW Plugs & Sockets | CatBoost | 48.28 | 49.25 | 0.97 |
+| NW Lighting | Hybrid (leak-free) | 64.39 | 66.14 | 1.75 |
+
+**Table 30 – Delivered model: Chronos-Bolt per series, CV(RMSE) and skill**
+
+| Series | Target | Validation | Test 2023 | Test 2025 | Skill (validation / 2023 / 2025) |
+|---|---|---|---|---|---|
+| NW RACK | ≤ 15 % | **0.7 %** ✓ | **0.7 %** ✓ | **3.5 %** ✓ | +0.26 / +0.39 / +0.29 |
+| NW Emerg. Lighting | ≤ 15 % | **2.9 %** ✓ | **11.2 %** ✓ | 34.1 % | +0.20 / +0.57 / +0.28 |
+| SE Emerg. Lighting | ≤ 15 % | **8.6 %** ✓ | **12.6 %** ✓ | **14.7 %** ✓ | +0.32 / +0.35 / +0.34 |
+| SW Emerg. Lighting | ≤ 15 % | **5.7 %** ✓ | **10.1 %** ✓ | – | +0.32 / +0.05 / – |
+| NE Plugs & Sockets | ≤ 30 % | **21.8 %** ✓ | **20.1 %** ✓ | **6.8 %** ✓ | +0.16 / +0.23 / +0.30 |
+| NW Plugs & Sockets | ≤ 30 % | 55.3 % | 54.2 % | 36.9 % | +0.23 / +0.18 / +0.19 |
+| SE Plugs & Sockets | ≤ 30 % | 118.8 % | 127.3 % | **29.7 %** ✓ | +0.20 / +0.27 / +0.26 |
+| SW Plugs & Sockets | ≤ 30 % | **15.3 %** ✓ | **18.2 %** ✓ | – | +0.35 / +0.39 / – |
+| NE HVAC | 30–50 % | 239.4 % | 691.1 % | **17.0 %** ✓ | +0.29 / +0.29 / +0.25 |
+| NW HVAC | 30–50 % | 68.6 % | **39.3 %** ✓ | 94.0 % | +0.11 / +0.24 / +0.14 |
+| SE HVAC | 30–50 % | 50.6 % | **40.2 %** ✓ | **34.7 %** ✓ | +0.26 / +0.30 / +0.23 |
+| NW Lighting | Daily | 72.2 % | 62.6 % | 90.7 % | +0.34 / +0.38 / +0.17 |
+| SE Lighting | Daily | 341.4 % | 167.2 % | 257.4 % | +0.27 / +0.25 / +0.14 |
+| SW Lighting | Daily | 295.3 % | 159.3 % | – | +0.28 / +0.37 / – |
+
+Source: `TeamB_T38_final_evaluation.xlsx`, sheet *All_models* (model `chronos_bolt_base`), scored on all hours where Chronos-Bolt and the naive forecast both exist. ✓ = meets the target for its load type, with the same rules as Table 28. The forecasts are in `all_model_predictions.csv.gz` (model `chronos_bolt_base`).
+
+**Table 31 – Reference portfolio and delivered model**
+
+| Measure | Portfolio (best model per series) | Delivered: Chronos-Bolt |
+|---|---|---|
+| Positive skill: validation / test 2023 / test 2025 | 14 of 14 / 14 of 14 / 11 of 11 | 14 of 14 / 14 of 14 / 11 of 11 |
+| Median skill: validation / test 2023 / test 2025 | 0.27 / 0.30 / 0.20 | 0.27 / 0.30 / 0.25 |
+| Load targets met: validation / test 2023 / test 2025 | 7 of 14 / 8 of 14 / 6 of 11 | 6 of 14 / 8 of 14 / 6 of 11 |
+
+- **The only difference in targets is SE HVAC on validation:** 50.6 % on Chronos-Bolt's own hours against 48.3 % on the common hours of Table 28 (target ≤ 50 %). It is the same model, scored on different hours.
+- **Values for the same model differ between Tables 28 and 30** because the hours differ: Table 28 uses the hours shared by the chosen model and the naive forecast, Table 30 all hours with a Chronos-Bolt forecast. For example NW Emergency Lighting on test 2023 is 5.3 % on 993 hours in Table 28 and 11.2 % on 1,041 hours in Table 30, within the 15 % target in both cases. Gaps of about 1 point may therefore come from the different samples and do not prove that one model is better.
 
 ### 5.3 From hour to day and from series to the floor total
 
-Results are reported as a hierarchy: hour → day, and series → zone → floor. Daily values are the sum of the 24 hourly day-ahead forecasts, so every level comes from the same model.
+Results are reported as a hierarchy: hour → day, and series → zone → floor. Daily values are the sum of the 24 hourly day-ahead forecasts, so every level comes from the same model. The floor total was forecast in two ways: with the hierarchical LightGBM of T30 (Table 32) and, for the delivered model, as the sum of the Chronos-Bolt series forecasts (Table 33).
 
 - **From hour to day (validation):** NW HVAC improves from 68.6 % per hour to 48.9 % per day and NW Plugs & Sockets from 54.7 % to 31.2 %; timing errors average out over the day.
 - **From series to floor:** on test 2023 the floor-1 total improves from 45.2 % (seasonal naive, same hour last week) to 37.4 % with MinT reconciliation, a skill of +0.17, and the zones add up exactly to the total. On validation the figures are 50.6 % and 38.3 % (skill +0.24, daily CV(RMSE) 18.4 % against 27.4 %), but these are optimistic, because the reconciliation weights are estimated on the validation residuals.
 
-**Table 29 – Floor-1 total, day-ahead (T30), CV(RMSE)**
+**Table 32 – Floor-1 total, day-ahead (T30), CV(RMSE)**
 
 | Method | Validation (2,682 h) | Test 2023 (586 h) |
 |---|---|---|
@@ -689,11 +743,27 @@ Results are reported as a hierarchy: hour → day, and series → zone → floor
 - **Errors are concentrated in working hours** (MAE about 1.4–1.7 kWh between 07:00 and 15:00 vs about 0.55 kWh at night); the models smooth the peaks.
 - **Test 2025 could not be scored**, because SW has no 2025 data and the total needs every series.
 
+**Floor total from the delivered model.** Because Chronos-Bolt is delivered for all 14 series, the floor total can also be built by summing its series forecasts (bottom-up), with no extra model and no reconciliation step. This was computed for the final presentation on the 2,823 of the 3,268 T30 hours where every Chronos-Bolt forecast exists (the measured totals match T30 exactly), so all methods below are scored on the same hours; the seasonal naive is the same hour last week.
+
+**Table 33 – Floor-1 total on the same hours: LightGBM methods (T30) and the sum of Chronos-Bolt forecasts, CV(RMSE)**
+
+| Period | Hours | Seasonal naive | LightGBM direct | LightGBM bottom-up | LightGBM MinT | Chronos-Bolt, 13 series (T30 perimeter) | Chronos-Bolt, 14 series (+ NW RACK) |
+|---|---|---|---|---|---|---|---|
+| Validation 2022-H2 | 2,316 | 50.3 % | 42.2 % | 39.2 % | 37.8 % | **37.7 %** | **35.5 %** (naive 47.5 %) |
+| Test January–February 2023 | 507 | 49.6 % | 42.1 % | 42.6 % | 41.5 % | **41.9 %** | **40.3 %** (naive 47.7 %) |
+| Test 2025, floor without SW | 818 | 44.9 % | – | – | – | **28.2 %** | **24.9 %** (naive 40.9 %) |
+
+- **The sum of the Chronos-Bolt forecasts matches the best LightGBM method** (validation 37.7 % against 37.8 % for MinT; test 2023 41.9 % against 41.5 %), and zone, load-type and floor forecasts always add up.
+- **Bias and skill** (validation / test 2023 / test 2025): 13 series NMBE +2.0 / −6.3 / +4.0 %, skill 0.25 / 0.16 / 0.37; 14 series NMBE +1.9 / −6.0 / +3.5 %, skill 0.25 / 0.16 / 0.39.
+- **Adding NW RACK** lowers the CV(RMSE) because an almost constant load is added, not because the model is better (same skill). The T30 perimeter has 13 series (10 core loads and 3 emergency lighting); NW RACK (about 4–12 % of the energy), the hand dryers and SE Projector are outside it.
+- **2025** covers the total of NE, NW and SE on all hours with every Chronos-Bolt forecast, because SW has no 2025 data.
+- The hours differ from Table 32 (2,682 and 586 hours), so the LightGBM values differ from it.
+
 ### 5.4 When is the forecast least reliable? (T34)
 
 Error = MAE as a percentage of the series mean, best model, priority series, validation period. These results were computed on the first model selection (logbook entry 20: Chronos 8, GBM 5, Random Forest 1), before the hybrid and the leak-free audit.
 
-**Table 30 – Error by time and series**
+**Table 34 – Error by time and series**
 
 | By | Result |
 |---|---|
@@ -710,7 +780,7 @@ The models know the daily pattern but not the exact moment devices switch on and
 
 Days and hours where the best model is far off compared with its normal error (robust z-score), at most 3 per series, each with a first explanation from the calendar and the quality flags. The full list (17 days) is in `TeamB_evaluation_best_model.xlsx`; like section 5.4, it comes from the first model selection.
 
-**Table 31 – Main anomaly candidates**
+**Table 35 – Main anomaly candidates**
 
 | Date | Series | Actual vs forecast | First explanation |
 |---|---|---|---|
@@ -720,7 +790,7 @@ Days and hours where the best model is far off compared with its normal error (r
 | 1 December 2022, 30 January 2023 | SE Plugs & Sockets | 3.0–6.3 kWh vs 0.7–1.6 kWh | No context found: check on site |
 | 26–27 July 2022 | SE HVAC | About twice the forecast | Quality flags in about 30 % of hours |
 
-**Examples from the final model** (largest daily differences in the tests, days with at least 20 hours; final presentation, appendix A4). They are candidates to check, not confirmed faults:
+**Examples from the final model** (largest daily differences in the tests, days with at least 20 hours; final presentation, appendix A3). They are candidates to check, not confirmed faults:
 
 - **SW Lighting, Monday 2 January 2023:** 11.6 kWh measured against 0.0 kWh forecast: lights on after the holiday break.
 - **SE Lighting, Tuesday 2 September 2025:** 0.2 kWh measured against 13.3 kWh forecast: lights or meter off.
@@ -728,7 +798,7 @@ Days and hours where the best model is far off compared with its normal error (r
 
 ### 5.6 Sensitivity to flagged hours (T40)
 
-The T40 script was re-run on the models chosen in the leak-free audit; the chosen model is scored on all hours and on hours without quality flags. T40 uses all hours of the chosen model, while Table 28 uses only the hours shared with the naive forecast, so values differ slightly.
+The T40 script was re-run on the models chosen in the leak-free audit (the reference portfolio; for the 10 series where Chronos-Bolt wins, this is also the delivered model); the chosen model is scored on all hours and on hours without quality flags. T40 uses all hours of the chosen model, while Table 28 uses only the hours shared with the naive forecast, so values differ slightly.
 
 - **Error mainly from meter faults:** NE HVAC 691.6 % → 13.2 % on test 2023 and 239.5 % → 15.8 % on validation; NW Emergency Lighting 34.1 % → 4.3 % on test 2025.
 - **Flags explain part of the error:** SE Plugs & Sockets 118.8 % → 60.1 % on validation and 127.3 % → 72.9 % on test 2023; SE HVAC 50.6 % → 28.2 % on validation; SE Lighting 257.4 % → 235.7 % on test 2025.
@@ -739,7 +809,7 @@ These hours go to facilities as maintenance tasks rather than to the model.
 
 In the re-run on the audited models, eight series-period cases have a bias above ±10 % (NMBE, positive = forecast too low). A simple 7-day level update, which multiplies the forecast by actual ÷ forecast over the previous 7 days (known at midnight, ratio limited to 0.5–2), shows whether the bias is a change in level:
 
-**Table 32 – Biased cases before and after a 7-day level update**
+**Table 36 – Biased cases before and after a 7-day level update**
 
 | Series | Period | NMBE before | NMBE after | Mean actual vs training | Verdict |
 |---|---|---|---|---|---|
@@ -760,7 +830,7 @@ In the re-run on the audited models, eight series-period cases have a bias above
 
 SHAP values (`T33.ipynb`, `T33_F5.4_driver_summary.csv`) were computed for models of the first final evaluation, before the leak-free audit; none of these three models is chosen after the audit, but they show which inputs drive the forecast:
 
-**Table 33 – Top drivers per series (SHAP)**
+**Table 37 – Top drivers per series (SHAP)**
 
 | Series | Model | Validation CV(RMSE) | Top 3 drivers | Reading |
 |---|---|---|---|---|
@@ -776,10 +846,13 @@ Recent consumption dominates, as in the LightGBM gain ranking (section 4.3). The
 - SW has no 2025 data, so 2025 results cover 11 of 14 series; NE has no indoor sensors.
 - CV(RMSE) is unreliable for very low series: NE HVAC averages a few Wh per hour, so a small absolute error gives a CV(RMSE) of hundreds of percent; MAE is reported alongside.
 - Validation scores are slightly optimistic for models that use the validation period for early stopping or tuning; only the test periods are fully out of sample.
-- The leak correction is partial: Random Forest and CatBoost were not retrained with strict day-ahead features, so their scores may be optimistic; among the chosen models only NW Plugs & Sockets (CatBoost) is still exposed to same-hour indoor inputs, and other forms of leakage are not fully excluded.
+- The delivered Chronos-Bolt sees no weather, holidays or occupancy: it reacts a day late to restarts and holidays, and missing or noisy past electricity readings can still affect its forecasts.
+- The leak correction is partial: Random Forest and CatBoost were not retrained with strict day-ahead features, so their scores may be optimistic; in the reference portfolio only NW Plugs & Sockets (CatBoost) is still exposed to same-hour indoor inputs, and other forms of leakage are not fully excluded. The delivered Chronos-Bolt uses only past consumption.
 - The corrected GBM is a fixed 24-hour-horizon experiment; full availability of every feature at forecast issue time is not yet demonstrated.
 - The selection hours changed for 10 of 14 series in the audit (SW Lighting is chosen on only 554 hours), and NE HVAC is an effective tie between three models.
 - The hybrid uses unconstrained weights, which change strongly between fits for some series.
+- Results for the same model differ slightly with the hours on which they are scored (Tables 28 and 30); gaps of about 1 point between Chronos-Bolt and the portfolio do not prove that one is better.
+- The floor total from the Chronos-Bolt forecasts (Table 33) was computed for the final presentation on the hours where every Chronos-Bolt forecast exists, not on all T30 hours.
 - Outdoor weather is observed, not forecast; the multi-day results (section 4.7) are therefore an upper bound.
 - The error breakdown (T34), the anomaly list (T35) and the SHAP analysis (T33) come from earlier model selections, before the leak-free audit.
 - NW Lighting, NW HVAC and SE Lighting changed level in 2025.
@@ -788,19 +861,20 @@ Recent consumption dominates, as in the LightGBM gain ranking (section 4.3). The
 
 Following the professor's first tip, every weakness found is linked to an improvement:
 
-**Table 34 – Weak points, evidence and improvement**
+**Table 38 – Weak points, evidence and improvement**
 
 | Weak point | Evidence | How to improve |
 |---|---|---|
 | Working hours | First selection: 34 % at 17:00 against 17–22 % at night; final model: 25–27 % between 09:00 and 13:00 against about 2 % at night (section 5.4) | Schedule and occupancy features; quantile forecasts |
 | Holidays | First selection: about 29 %; final model: 15.0 % against 11.2 % for the naive forecast (section 5.4) | Academic calendar as a feature |
 | Meter faults | NE HVAC test 2023: 691.6 % → 13.2 % without flagged hours (section 5.6) | Fault alerts to facilities; flag-aware training |
-| Floor total | Test 2023: 45.2 % (seasonal naive) → 37.4 % reconciled, still above 30 % (section 5.3) | Reconcile all levels, not only the total |
+| Floor total | Test 2023: 45.2 % (seasonal naive) → 37.4 % reconciled; the sum of Chronos-Bolt forecasts reaches 41.9 % against 41.5 % for MinT on the same hours; still above 30 % (section 5.3) | Reconcile all levels, not only the total |
 | Frozen models | Level shifts; a 7-day level update fixes 6 of 8 biased cases (section 5.7) | Rolling re-fit and drift monitoring |
-| Same-hour inputs | GBM and hybrid corrected; Random Forest and CatBoost not retrained (sections 4.8, 5.9) | Retrain Random Forest and CatBoost with strict day-ahead features; check feature availability at issue time |
+| No weather, calendar or occupancy in the delivered model | Chronos-Bolt reacts a day late on restart days (NW HVAC −53 to −67 % per day) and is worse than the naive on holidays (section 5.4) | Chronos-2 with covariates (weather and calendar) |
+| Same-hour inputs (reference portfolio) | GBM and hybrid corrected; Random Forest and CatBoost not retrained (sections 4.8, 5.9) | Retrain Random Forest and CatBoost with strict day-ahead features; check feature availability at issue time |
 | Savings not quantified | No file estimates savings in kWh or euros | Quantify with the CeDInt tariff, starting from anomaly days |
 
-> **Phase 5 summary.** Every model is scored with the same rules on the same hours, and the model per series is chosen on a window that is out-of-sample for every model. After the leak-free audit, the chosen model beats the naive benchmark in all 39 series-period combinations (median skill 0.27, 0.30 and 0.20), and the targets per load type are met by 7, 8 and 6 series. Errors, anomalies, the effect of meter problems, the bias and its correction, the drivers, the limits and an improvement for every weak point are documented.
+> **Phase 5 summary.** Every model is scored with the same rules on the same hours, and the model per series is chosen on a window that is out-of-sample for every model. After the leak-free audit, Chronos-Bolt wins 10 of 14 series and is less than 2 points behind on the other 4, so it is delivered for all 14 series: it beats the naive benchmark in all 39 series-period combinations (median skill 0.27, 0.30 and 0.25) and meets the targets per load type for 6, 8 and 6 series (reference portfolio: 39 of 39; 0.27, 0.30 and 0.20; 7, 8 and 6). Summing its forecasts gives a floor total as accurate as the best reconciled LightGBM method. Errors, anomalies, the effect of meter problems, the bias and its correction, the drivers, the limits and an improvement for every weak point are documented.
 
 ---
 
@@ -816,11 +890,11 @@ Deployment turns the results into material the client can use.
 2. **Consumption** – daily energy, average daily profile (working day, weekend, holiday) and monthly energy.
 3. **Drivers** – daily energy against indoor temperature, occupancy and light per series.
 4. **Forecast vs actual** – CV(RMSE), NMBE, MAE, skill against the naive forecast and the target per load type, per model, period and series, hourly or per day; one week of forecast vs actual; a comparison of all models on the hours that every model forecast, grouped by model family (benchmark, history only, drivers, hybrid); and a decision box with a recommended action per load type and a bias alert (|NMBE| > 10 %) or a skill alert (does not beat the naive forecast).
-5. **Best model scorecard** – the T38 model choice, skill per series, targets met, bias before and after the 7-day level update and the error with and without meter-fault hours (T40).
+5. **Best model scorecard** – the T38 model choice (the reference portfolio), skill per series, targets met, bias before and after the 7-day level update and the error with and without meter-fault hours (T40).
 6. **Floor-1 total** – actual against the T30 forecasts (seasonal naive, direct model, bottom-up, MinT), hourly or per day.
 7. **Data quality** – series ratings, usable hours and known sensor and meter problems.
 
-Any model's forecasts can be loaded as one file with the seven agreed columns; `T36_combine_predictions.py` merges the predictions of all models into one file for the dashboard and the evaluation. The multi-day outlook (T37) is not in the dashboard yet; adding it, with its error per horizon, is the next step.
+Any model's forecasts can be loaded as one file with the seven agreed columns; `T36_combine_predictions.py` merges the predictions of all models into one file (`all_model_predictions.csv.gz`, which holds the delivered Chronos-Bolt forecasts for all 14 series as model `chronos_bolt_base`) for the dashboard and the evaluation; `best_model_predictions_final.csv` holds the portfolio reference. The multi-day outlook (T37) is not in the dashboard yet; adding it, with its error per horizon, is the next step.
 
 ### 6.2 Value for the building manager
 
@@ -832,29 +906,30 @@ The forecast is useful through the decision it enables, and each result feeds th
 - **Worked example:** for NW HVAC on Tuesday 31 January 2023, Chronos forecast 5.35 kWh for the day and 5.38 kWh was measured (−0.5 %), against 6.65 kWh for the naive forecast. The decision box shows the target met (39.3 %, bias +4.2 %, skill +0.24 over test 2023) and the HVAC action: pre-cool or pre-heat ahead of peak-tariff hours and align chiller and boiler schedules with the forecast outdoor temperature. This is a good day; on the days the load restarts after a low period the daily forecast misses by 53–67 %.
 - **Cost:** the tools are open source, but implementation, maintenance and infrastructure still cost; the savings in euros are not yet quantified and need the CeDInt tariff and a test after an intervention.
 
-**Status of the product.** The deliverable is a historical forecasting prototype: forecasts were produced and evaluated for past periods, with a dashboard and quality indicators. It is not yet an automated nightly system, live monitoring is not deployed, and live use needs a weather-forecast feed.
+**Status of the product.** The deliverable is a historical forecasting prototype: one model, Chronos-Bolt, produced and evaluated forecasts for past periods for all 14 series and the floor total, with a dashboard and quality indicators. It is not yet an automated nightly system and live monitoring is not deployed. Chronos-Bolt needs no weather feed; weather-based models, including the multi-day outlook of section 4.7, would need forecast weather.
 
 ### 6.3 Reproducibility
 
-Every step can be rerun from the raw files: `clean_cedint.py` (clean dataset), `make_figures.py` (figures), `T32_make_training_data.py` (model-ready data), the model scripts, `hybrid_blend_learned_weights.ipynb` (hybrid), `T36_combine_predictions.py`, `TeamB_T38_final_evaluation.py` and `TeamB_T38_figures.py` (final evaluation), `TeamB_T40_robustness_bias.py` (bias and robustness), `team_b_eval.py` (evaluation toolkit) and the five audit notebooks (`00_Preliminary_Audit.ipynb`, `01_GBM_Timezone_Audit.ipynb`, `02_GBM_Leakage_Correction.ipynb`, `03_Hybrid_Reevaluation.ipynb`, `04_Final_Model_Selection_Audit.ipynb`). Experiments are recorded in `EXPERIMENT_LOGBOOK.md`.
+Every step can be rerun from the raw files: `clean_cedint.py` (clean dataset), `make_figures.py` (figures), `T32_make_training_data.py` (model-ready data), the model scripts, `hybrid_blend_learned_weights.ipynb` (hybrid), `rebuild_gbm_hybrid.py` (rebuild of the corrected GBM and hybrid), `T36_combine_predictions.py`, `TeamB_T38_final_evaluation.py` and `TeamB_T38_figures.py` (final evaluation), `TeamB_T40_robustness_bias.py` (bias and robustness), `team_b_eval.py` (evaluation toolkit) and the five audit notebooks (`00_Preliminary_Audit.ipynb`, `01_GBM_Timezone_Audit.ipynb`, `02_GBM_Leakage_Correction.ipynb`, `03_Hybrid_Reevaluation.ipynb`, `04_Final_Model_Selection_Audit.ipynb`). Experiments are recorded in `EXPERIMENT_LOGBOOK.md`.
 
 ### 6.4 Deliverables and roadmap
 
-**Table 35 – Final deliverables**
+**Table 39 – Final deliverables**
 
 | Deliverable | Status |
 |---|---|
-| Final presentation (20 minutes, four key visuals: data coverage, main result, forecast horizon, dashboard) | Deck ready (`TBDA_Group3_Final_Presentation_v33.pptx`); rehearsal 26–28 November, presentation 30 November |
+| Delivered model | Chronos-Bolt for all 14 series and the floor total (`all_model_predictions.csv.gz`, model `chronos_bolt_base`); the per-series portfolio is kept as reference (`best_model_predictions_final.csv`) |
+| Final presentation (20 minutes + 20 minutes discussion) | Deck ready; rehearsal 26–28 November, presentation 30 November |
 | One-page summary of the results (T42) | Complete |
 | Frozen DataPack v1.0 (code, data dictionary, logbook, this report, deck and dashboard) | Moodle dropoff area by 14 December 2026 |
 
-**Table 36 – Roadmap**
+**Table 40 – Roadmap**
 
 | When | What |
 |---|---|
-| Now | Retrain Random Forest and CatBoost with strict day-ahead features; check that every feature is available at forecast issue time |
-| Next | Chronos-2 with covariates (weather and calendar); hybrids with constrained weights (non-negative, summing to one) |
-| Then | Rolling re-fit; real weather forecasts |
+| Now | Automate the day-ahead operation of Chronos-Bolt |
+| Next | Chronos-2 with covariates (weather and calendar); retrain Random Forest and CatBoost with strict day-ahead features and check feature availability at issue time, so that the reference portfolio is fully day-ahead; hybrids with constrained weights (non-negative, summing to one) |
+| Then | Rolling re-fit and drift monitoring; real weather forecasts |
 | Later | LSTM or CNN models once more data exist |
 
-> **Phase 6 summary.** A working dashboard, a reproducible pipeline, the final deck and a one-page summary exist, and the roadmap sets out the next steps. The DataPack v1.0 is uploaded to Moodle by 14 December 2026.
+> **Phase 6 summary.** The delivered model (Chronos-Bolt for all 14 series), a working dashboard, a reproducible pipeline, the final deck and a one-page summary exist, and the roadmap sets out the next steps. The DataPack v1.0 is uploaded to Moodle by 14 December 2026.
