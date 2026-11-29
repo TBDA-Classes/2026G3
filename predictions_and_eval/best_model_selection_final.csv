@@ -1,15 +1,15 @@
-zone,load_type,best_model,candidates,selection_hours,sel_cv_best,sel_cv_naive_day,sel_cv_catboost,sel_cv_catboost_no2020,sel_cv_chronos_bolt_base,sel_cv_gbm,sel_cv_hybrid_chronos_gbm_learned_weights,sel_cv_lightgbm,sel_cv_random_forest,sel_cv_random_forest_no2020
-NE,HVAC,gbm,8,1813,325.35,461.09,325.86,325.84,325.76,325.35,325.42,325.86,325.82,325.73
-NE,Plugs & Sockets,gbm,8,1813,23.24,50.33,57.84,64.05,42.78,23.24,34.16,57.7,54.52,56.07
+zone,load_type,best_model,candidates,selection_hours,sel_cv_best,sel_cv_naive_day,sel_cv_catboost,sel_cv_catboost_no2020,sel_cv_chronos_bolt_base,sel_cv_gbm_leakfree,sel_cv_hybrid_leakfree,sel_cv_lightgbm,sel_cv_random_forest,sel_cv_random_forest_no2020
+NE,HVAC,random_forest_no2020,8,1810,326.59,462.3,326.71,326.7,326.62,326.76,326.63,326.72,326.68,326.59
+NE,Plugs & Sockets,hybrid_leakfree,8,1810,41.91,50.45,57.98,64.15,42.89,75.88,41.91,57.85,54.65,56.21
 NW,Emerg. Lighting,chronos_bolt_base,5,1630,2.7,3.46,8.34,9.43,2.7,,,,5.2,11.21
-NW,HVAC,chronos_bolt_base,8,1606,19.12,23.55,34.2,31.56,19.12,31.25,34.93,28.35,28.4,27.73
-NW,Lighting,hybrid_chronos_gbm_learned_weights,8,1813,64.35,93.14,90.11,87.69,65.45,84.82,64.35,90.39,111.24,90.27
-NW,Plugs & Sockets,gbm,8,1813,37.88,63.99,47.96,48.02,48.76,37.88,52.83,49.17,48.96,48.49
+NW,HVAC,chronos_bolt_base,8,1603,19.1,23.52,34.28,31.6,19.1,33.71,42.68,28.29,28.43,27.73
+NW,Lighting,hybrid_leakfree,8,1810,64.39,95.51,90.97,88.66,66.14,100.7,64.39,91.31,110.88,90.87
+NW,Plugs & Sockets,catboost,8,1810,48.28,65.55,48.28,48.73,49.25,50.05,56.7,49.58,49.27,48.85
 NW,RACK,chronos_bolt_base,5,1837,0.74,1.03,8.15,15.46,0.74,,,,1.69,1.76
 SE,Emerg. Lighting,chronos_bolt_base,5,1612,12.74,19.93,27.78,27.68,12.74,,,,27.52,27.54
-SE,HVAC,chronos_bolt_base,8,1136,21.86,41.27,44.7,45.25,21.86,36.38,26.12,42.74,42.65,43.46
-SE,Lighting,hybrid_chronos_gbm_learned_weights,8,1071,193.67,373.34,292.77,257.19,263.63,248.49,193.67,314.54,301.3,288.93
-SE,Plugs & Sockets,hybrid_chronos_gbm_learned_weights,8,1258,124.11,132.43,127.27,206.14,125.79,141.77,124.11,131.76,132.93,125.39
+SE,HVAC,chronos_bolt_base,8,1108,23.24,44.19,44.85,45.62,23.24,50.08,34.55,43.1,43.05,43.81
+SE,Lighting,chronos_bolt_base,8,1038,211.59,277.35,245.17,211.65,211.59,272.11,225.6,272.81,256.27,244.08
+SE,Plugs & Sockets,chronos_bolt_base,8,1237,131.5,157.17,142.94,215.23,131.5,151.2,134.1,144.19,146.39,139.82
 SW,Emerg. Lighting,chronos_bolt_base,5,1325,8.5,12.57,10.08,11.31,8.5,,,,10.33,10.14
-SW,Lighting,random_forest_no2020,8,642,440.06,864.08,462.64,464.75,496.38,570.03,826.34,469.5,495.51,440.06
-SW,Plugs & Sockets,chronos_bolt_base,8,717,7.11,11.67,29.77,32.96,7.11,22.35,10.87,21.68,31.8,27.15
+SW,Lighting,chronos_bolt_base,8,554,302.14,329.85,309.06,311.93,302.14,324.14,318.11,308.51,309.73,309.07
+SW,Plugs & Sockets,chronos_bolt_base,8,663,12.12,14.94,31.17,34.29,12.12,14.42,12.44,23.85,33.36,28.84
